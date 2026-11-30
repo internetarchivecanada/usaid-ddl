@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}About · Development Data Library, Rebuilt{% endblock %}
+{% block main %}{% set m = meta() %}<div class="prose">
+<h1>About this rebuild</h1>
+<p>The Development Data Library (DDL) at data.usaid.gov was USAID's public catalogue of data from the programs it funded. Partners and USAID staff published datasets there, and anyone could download them.</p>
+<h2>What happened to it</h2>
+<ul>
+<li>The last working homepage the Wayback Machine holds is from January 16, 2025.</li>
+<li>From February 1, 2025, every capture of the homepage redirects to a sign-in page (data.usaid.gov/login). Captures show this through December 24, 2025.</li>
+<li>On November 30, 2026, data.usaid.gov did not answer at all.</li>
+</ul>
+<h2>What is here</h2>
+<ul>
+<li><b>The catalogue.</b> The site published its catalogue as a data.json file. We combined every saved version, from 2021 to January 18, 2025. Together they list {{ m.datasets|n }} datasets. {{ (m.datasets - m.in_final)|n }} of these had already been dropped from the catalogue before the last saved version; they are marked as dropped.</li>
+<li><b>Each dataset's metadata record</b> (its columns, attribution and attached files), from the newest capture before February 1, 2025.</li>
+<li><b>Its data table</b> as CSV, or JSON where no CSV was saved, and <b>every attached file</b> the Wayback Machine holds: questionnaires, codebooks, reports, data files.</li>
+</ul>
+<p>Every dataset page says what was saved and what was not, and links to the captures it came from. Labels:</p>
+<ul>
+<li><b>Data saved</b>: everything the record lists was saved.</li>
+<li><b>Partly saved</b>: some files or the table are missing.</li>
+<li><b>Description only</b>: the Wayback Machine holds no data for it, only its catalogue description.</li>
+</ul>
+<h2>Complete files only</h2>
+<p>Some files in the Wayback Machine were uploaded cut off at exactly 1 MiB (1,048,576 bytes). Two saved versions of the catalogue itself are like this. For any file of exactly that size, or any PDF without its end marker, we look for a complete capture of the same address and use that instead.</p>
+<h2>What is not here</h2>
+<p>The DDL's interactive tools (filtering, charts, maps and its data API) are not rebuilt. Each dataset's data is offered as the file the site itself served for download.</p>
+<p class="meta">Not a USAID website. Data is offered under the license shown on each dataset, as published by USAID. To send a correction or ask for something to be removed, contact the Internet Archive.</p>
+</div>{% endblock %}

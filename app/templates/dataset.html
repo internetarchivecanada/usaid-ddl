@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% from "_badge.html" import badge %}
+{% block title %}{{ d.title }} · Development Data Library, Rebuilt{% endblock %}
+{% block main %}
+<p class="meta"><a href="{{ url_for('datasets') }}">Datasets</a>{% for t in d.theme|js %} · <a href="{{ url_for('datasets', theme=t) }}">{{ t }}</a>{% endfor %}</p>
+<h1>{{ d.title }}</h1>
+<p>{{ badge(d.status) }} {% if d.kind %}<span class="meta">{{ d.kind }}</span>{% endif %}</p>
+<div class="prose">{{ d.description|para }}</div>
+
+<div class="box {{ 'none' if d.status=='Description only' }}">
+<b>What was saved</b>
+{% if d.table_path %}
+<p>The data table: <a class="btn green" href="{{ url_for('table', id=d.id, fmt=d.table_fmt) }}">Download {{ d.table_fmt|upper }}</a> {{ d.table_size|size }}{% if d.table_rows is not none %}, {{ d.table_rows|n }} rows{% endif %}. <span class="meta">From the Wayback Machine's <a href="{{ WB }}{{ d.table_ts }}/{{ d.table_url }}">capture of {{ d.table_ts|d }}</a>.</span></p>
+{% if d.note %}<p class="meta">{{ d.note }}</p>{% endif %}
+{% elif d.kind == 'Data table' %}<p>The Wayback Machine did not save this dataset's data table.</p>{% endif %}
+{% if files %}
+<table class="f">{% for f in files %}<tr><td>{% if f.saved %}<a href="{{ url_for('file', id=d.id, owner=f.owner, asset=f.asset) }}">{{ f.filename or f.name }}</a>{% else %}{{ f.filename or f.name or f.asset }}{% endif %}
+{% if f.name and f.filename and f.name != f.filename and f.name ~ '.pdf' != f.filename %}<div class="meta">{{ f.name }}</div>{% endif %}</td>
+<td class="meta">{% if f.saved %}{{ f.size|size }} · <a href="{{ WB }}{{ f.ts }}/{{ f.url }}">capture of {{ f.ts|d }}</a>{% else %}not saved by the Wayback Machine{% endif %}</td></tr>{% endfor %}</table>
+{% endif %}
+{% if not d.table_path and not files %}<p>Only the catalogue description was saved: the Wayback Machine holds no data table or file for this dataset.</p>{% endif %}
+{% if links %}<p><b>Links in the catalogue record</b></p><ul>{% for k, l, t in links %}<li>{% if k=='ds' %}{% if t %}<a href="{{ url_for('dataset', id=l) }}">{{ t }}</a>{% else %}data.usaid.gov/d/{{ l }} <span class="meta">(not in the catalogue; files listed above if saved)</span>{% endif %}{% else %}<a href="{{ l }}">{{ l }}</a>{% endif %}</li>{% endfor %}</ul>{% endif %}
+</div>
+
+{% if head %}<h2>First rows</h2>
+<div class="scroll"><table class="t"><tr>{% for h in head %}<th title="{{ h }}">{{ h }}</th>{% endfor %}</tr>
+{% for row in body %}<tr>{% for c in row %}<td title="{{ c }}">{{ c }}</td>{% endfor %}</tr>{% endfor %}</table></div>
+<p class="meta">The first {{ body|length }} of {{ d.table_rows|n }} rows. Download the CSV for the rest.</p>{% endif %}
+
+{% set cols = d.columns|js %}{% if cols %}<h2>Columns</h2>
+<table class="f">{% for c in cols %}<tr><td><b>{{ c.name }}</b> <span class="meta">{{ c.type }}</span>{% if c.description %}<div class="meta">{{ c.description }}</div>{% endif %}</td></tr>{% endfor %}</table>{% endif %}
+
+<h2>About this dataset</h2>
+<dl class="kv">
+{% if d.attribution %}<dt>Data provided by</dt><dd>{{ d.attribution }}</dd>{% endif %}
+{% if d.category %}<dt>Category</dt><dd>{{ d.category }}</dd>{% endif %}
+{% set kw = d.keywords|js %}{% if kw %}<dt>Keywords</dt><dd>{% for k in kw %}<a href="{{ url_for('datasets', q=k) }}">{{ k }}</a>{{ ', ' if not loop.last }}{% endfor %}</dd>{% endif %}
+<dt>Published</dt><dd>{{ d.issued|iso }}</dd>
+<dt>Last updated</dt><dd>{{ d.modified|iso }}</dd>
+{% if d.license %}<dt>License</dt><dd>{{ d.license }}</dd>{% endif %}
+{% if d.rights %}<dt>Rights</dt><dd>{{ d.rights }}</dd>{% endif %}
+<dt>In the catalogue</dt><dd>{{ d.first_listed|d }} to {{ d.last_listed|d }} (saved versions of data.json){% if not d.in_final %}. <b>Not in the last saved version ({{ meta().newest_catalogue|d }}).</b>{% endif %}</dd>
+<dt>Original address</dt><dd><a href="{{ WB }}20250116/https://data.usaid.gov/d/{{ d.id }}">data.usaid.gov/d/{{ d.id }}</a> (Wayback Machine)</dd>
+{% if d.meta_url %}<dt>Metadata record</dt><dd><a href="{{ WB }}{{ d.meta_ts }}/{{ d.meta_url }}">capture of {{ d.meta_ts|d }}</a></dd>{% endif %}
+</dl>
+{% endblock %}

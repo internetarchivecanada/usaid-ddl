@@ -1,0 +1,1 @@
+{% macro badge(s) %}<span class="badge {{ 'b-ok' if s=='Data saved' else 'b-part' if s=='Partly saved' else 'b-none' }}">{{ s }}</span>{% endmacro %}

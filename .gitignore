@@ -1,0 +1,8 @@
+src/cdx*
+src/cdxpages/
+src/catalog_union.json
+src/home.html
+venv/
+__pycache__/
+data/
+logs/

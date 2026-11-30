@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_badge.html" import badge %}
+{% block main %}{% set m = meta() %}
+<h1>USAID's Development Data Library, back online</h1>
+<p class="lead">The Development Data Library (DDL) at data.usaid.gov was USAID's public catalogue of the data its programs collected: surveys, evaluations, agricultural research and more. From February 1, 2025 it sent visitors to a sign-in page. This rebuild brings back its catalogue and every data table and file the Wayback Machine saved.</p>
+<form class="q" action="{{ url_for('datasets') }}"><input type="search" name="q" placeholder="Search {{ m.datasets|n }} datasets" aria-label="Search datasets"><button class="btn">Search</button></form>
+<div class="stats">
+<div class="stat"><b>{{ m.datasets|n }}</b><span>datasets ever listed in the catalogue</span></div>
+<div class="stat"><b>{{ (m.status.get('Data saved',0) + m.status.get('Partly saved',0))|n }}</b><span>with data or files saved</span></div>
+<div class="stat"><b>{{ m.tables|n }}</b><span>data tables saved</span></div>
+<div class="stat"><b>{{ m.files_saved|n }}</b><span>files saved (of {{ m.files_known|n }} known)</span></div>
+</div>
+{% if m.copy_todo %}<p class="meta">Copying from the Wayback Machine is still under way; these counts grow as it goes.</p>{% endif %}
+<h2>Browse by theme</h2>
+<ul class="themes">{% for t, n in themes() %}<li><a href="{{ url_for('datasets', theme=t) }}">{{ t }}</a> <small>{{ n|n }}</small></li>{% endfor %}</ul>
+<h2>Recently updated, with data saved</h2>
+<ul class="list">{% for r in recent %}<li><div class="t"><a href="{{ url_for('dataset', id=r.id) }}">{{ r.title }}</a></div><div class="meta">{{ badge(r.status) }} Updated {{ r.modified|iso }}</div></li>{% endfor %}</ul>
+{% endblock %}

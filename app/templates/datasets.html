@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_badge.html" import badge %}
+{% block title %}{{ q or theme or 'Datasets' }} · Development Data Library, Rebuilt{% endblock %}
+{% block main %}
+<h1>{{ theme or 'Datasets' }}</h1>
+<form class="q" action="{{ url_for('datasets') }}">
+<input type="search" name="q" value="{{ q }}" placeholder="Search titles, descriptions, keywords and column names" aria-label="Search">
+<select name="theme" aria-label="Theme"><option value="">All themes</option>{% for t, n in themes() %}<option value="{{ t }}" {{ 'selected' if t==theme }}>{{ t }} ({{ n }})</option>{% endfor %}</select>
+<select name="have" aria-label="What was saved"><option value="">Saved or not</option>{% for s in ('Data saved','Partly saved','Description only') %}<option {{ 'selected' if have==s }}>{{ s }}</option>{% endfor %}</select>
+<select name="sort" aria-label="Order"><option value="">Newest first</option><option value="title" {{ 'selected' if sort=='title' }}>By title</option><option value="gone" {{ 'selected' if sort=='gone' }}>Dropped before the site closed</option></select>
+<button class="btn">Show</button></form>
+<p class="meta">{{ total|n }} dataset{{ '' if total==1 else 's' }}</p>
+<ul class="list">{% for r in rows %}
+<li><div class="t"><a href="{{ url_for('dataset', id=r.id) }}">{{ r.title }}</a></div>
+<div class="meta">{{ badge(r.status) }} {% if r.kind %}{{ r.kind }} · {% endif %}{% if r.attribution %}{{ r.attribution }} · {% endif %}updated {{ r.modified|iso }}{% if not r.in_final %} · <b>dropped from the catalogue after {{ r.last_listed|d }}</b>{% endif %}</div>
+<div class="desc">{{ (r.description or '')|striptags|truncate(260) }}</div></li>
+{% endfor %}</ul>
+<div class="pager">{% if page > 1 %}<a href="{{ url_for('datasets', q=q, theme=theme, have=have, sort=sort, page=page-1) }}">← Previous</a>{% endif %}
+{% if page * per < total %}<a href="{{ url_for('datasets', q=q, theme=theme, have=have, sort=sort, page=page+1) }}">Next →</a>{% endif %}</div>
+{% endblock %}
