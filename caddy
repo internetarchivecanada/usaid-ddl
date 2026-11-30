@@ -1,0 +1,6 @@
+redir /usaid-ddl /usaid-ddl/
+handle_path /usaid-ddl/* {
+	reverse_proxy 127.0.0.1:8400 {
+		header_up X-Forwarded-Prefix /usaid-ddl
+	}
+}
