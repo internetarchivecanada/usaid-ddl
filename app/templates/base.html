@@ -49,7 +49,8 @@ table.f{border-collapse:collapse;width:100%;font-size:15px}table.f td{padding:6p
 .prose{max-width:780px}.prose li{margin-bottom:6px}
 footer{border-top:1px solid var(--rule);padding:16px 0 32px;font-size:13px;color:var(--mut)}
 @media (max-width:640px){header nav a{margin:0 14px 0 0}dl.kv{grid-template-columns:1fr}dl.kv dt{margin-top:6px}h1{font-size:24px}}
-</style></head><body>
+</style>{{ rebuilt_css }}</head><body>
+{{ rebuilt_strip }}
 <div class="notice">A rebuild of USAID's Development Data Library from <a href="https://web.archive.org/web/20250116/https://data.usaid.gov/">Wayback Machine captures</a>, by Wayback Machine Labs at the Internet Archive. Not a USAID website.</div>
 <header><div class="wrap"><a class="name" href="{{ url_for('home') }}">Development Data Library, Rebuilt<small>USAID's open data catalogue, data.usaid.gov</small></a>
 <nav><a href="{{ url_for('datasets') }}">Datasets</a><a href="{{ url_for('about') }}">About</a></nav></div></header>

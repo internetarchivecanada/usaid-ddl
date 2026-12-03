@@ -2,7 +2,8 @@
 Flask + SQLite (site.db, built by tools/build.py). Served under a path prefix (X-Forwarded-Prefix)."""
 import csv, io, json, os, re, sqlite3, threading, urllib.parse
 from markupsafe import Markup, escape
-from flask import Flask, render_template, request, abort, send_file, url_for
+from flask import Flask, render_template, request, abort, send_file, url_for, jsonify
+import rebuilt_strip  # the shared "USAID, Rebuilt" bar; owned by the usaid-rebuilt repo, do not edit the copy here
 
 DATA = os.environ.get("DDL_DATA", "/Volumes/8tb-ext/data/usaid-ddl")
 SITEDB = os.path.join(DATA, "site.db")
@@ -10,6 +11,7 @@ WB = "https://web.archive.org/web/"
 PER = 50
 csv.field_size_limit(10 ** 8)
 app = Flask(__name__)
+app.jinja_env.globals.update(rebuilt_css=Markup(rebuilt_strip.css_tag()), rebuilt_strip=Markup(rebuilt_strip.html("usaid-ddl")))
 
 
 class Prefix:
@@ -211,6 +213,32 @@ def file(id, owner, asset):
 @app.route("/about")
 def about():
     return render_template("about.html")
+
+
+# ------------------------------------------------------------------ search across all USAID rebuilds
+def found(q, total, results, more, capped=False):
+    """What the search across all rebuilds (/usaid-rebuilt/search/) asks each one for: how many matches (capped: the
+    count stopped there, the real number is higher) and the first few."""
+    r = jsonify(q=q, total=total, capped=capped, more=more, results=results)
+    r.headers["Cache-Control"] = "public, max-age=600"
+    r.headers["X-Robots-Tag"] = "noindex"
+    return r
+
+
+@app.route("/search.json")
+def search_json():
+    q = (request.args.get("q") or "").strip()[:200]
+    fq = fts_query(q)
+    rows, total = [], 0
+    if fq:
+        try:
+            total = db().execute("select count(*) from fts where fts match ?", (fq,)).fetchone()[0]
+            rows = db().execute("select ds.* from fts join ds on ds.rowid=fts.rowid where fts match ? "
+                                "order by bm25(fts, 10.0, 2.0, 4.0, 2.0, 1.0) limit 5", (fq,)).fetchall()
+        except sqlite3.OperationalError:
+            rows, total = [], 0
+    res = [dict(title=r["title"], url=url_for("dataset", id=r["id"]), note="Dataset · " + (r["status"] or "")) for r in rows]
+    return found(q, total, res, url_for("datasets", q=q))
 
 
 @app.errorhandler(404)
