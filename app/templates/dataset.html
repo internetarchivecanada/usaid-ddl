@@ -13,7 +13,7 @@
 {% if d.note %}<p class="meta">{{ d.note }}</p>{% endif %}
 {% elif d.kind == 'Data table' %}<p>The Wayback Machine did not save this dataset's data table.</p>{% endif %}
 {% if files %}
-<table class="f">{% for f in files %}<tr><td>{% if f.saved %}<a href="{{ url_for('file', id=d.id, owner=f.owner, asset=f.asset) }}">{{ f.filename or f.name }}</a>{% else %}{{ f.filename or f.name or f.asset }}{% endif %}
+<table class="f">{% for f in files %}<tr><td>{% if f.saved %}<a href="{{ url_for('file', id=d.id, owner=f.owner, asset=f.asset) }}">{{ f.filename or f.name or f.asset }}</a>{% else %}{{ f.filename or f.name or f.asset }}{% endif %}
 {% if f.name and f.filename and f.name != f.filename and f.name ~ '.pdf' != f.filename %}<div class="meta">{{ f.name }}</div>{% endif %}</td>
 <td class="meta">{% if f.saved %}{{ f.size|size }} · <a href="{{ WB }}{{ f.ts }}/{{ f.url }}">capture of {{ f.ts|d }}</a>{% else %}not saved by the Wayback Machine{% endif %}</td></tr>{% endfor %}</table>
 {% endif %}
